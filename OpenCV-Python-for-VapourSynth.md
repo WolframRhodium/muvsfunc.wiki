@@ -1,5 +1,5 @@
 # OpenCV-Python for VapourSynth
-This tutorial focuses on the installation and application of OpenCV-Python for VapourSynth.
+This tutorial focuses on the installation and application of [OpenCV-Python](https://docs.opencv.org/3.4.1/d0/de3/tutorial_py_intro.html) for VapourSynth.
 
 ## Installation with pip
 The installation part targets Windows platform, but similar methods should also work on other platforms.
@@ -20,15 +20,16 @@ print(cv2.__version__)
 ```
 in Python terminal.
 
+
 ## Using OpenCV-Python in VapourSynth
-The functions in OpenCV-Python cannot be involked by simply typing `clip = cv2.gaussianFilter(clip)` since they work on NumPy arrays.
+The functions in OpenCV-Python cannot be involked by simply typing `clip = cv2.GaussianBlur(clip)` since they work on NumPy arrays.
 To use them conveniently, I have written the [muvsfunc_numpy.py](https://github.com/WolframRhodium/muvsfunc/blob/master/Collections/muvsfunc_numpy.py) to support the usage.
 
-To make OpenCV-Python's functions work on VapourSynth, you only need to define a function (pipeline) which input one or many NumPy arrays and output one NumPy array, as demonstrated in the following examples.
+To make OpenCV-Python's functions work on VapourSynth, you only need to define a function (pipeline) which inputs one or many NumPy arrays and output one NumPy array, as demonstrated in the following examples.
 
-It should be noted that different OpenCV's filters have different requirments on the formats of inputs. You'd better check them before you use them.
+It should be noted that different OpenCV-Python's filters have different requirments on the formats of inputs. You'd better check the [official documentation of OpenCV](https://docs.opencv.org/3.4.1/) before you use them.
 
-In the following examples, I assumed that the script has been imported by `import muvsfunc_numpy as mufnp`.
+In the following examples, I assume that the OpenCV-Python library has been imoprted by `import cv2`, and the script has been imported by `import muvsfunc_numpy as mufnp`.
 
 ### Gaussian blur on grayscale
 Pure VapourSynth:
@@ -36,7 +37,7 @@ Pure VapourSynth:
 sigma = 1.0
 gray = core.tcanny.TCanny(gray, sigma=sigma, mode=-1)
 ```
-OpenCV-Python
+OpenCV-Python:
 ```python
 sigma = 1.0
 ksize = (round(sigma*3)*2+1, round(sigma*3)*2+1)
@@ -47,18 +48,18 @@ gray = mufnp.numpy_process(gray, gaussian_core)
 I like to denote a function which inputs and outputs NumPy data by suffix `_core`.
 
 ### Detail enhancement on RGB using [Domain Transform](http://inf.ufrgs.br/~eslgastal/DomainTransform/)
-To the best of our knowledge, there is no implementation of DT on VapourSynth.
-Thus OpenCV with a large library of filters greatly extends the choices of filters.
+To the best of my knowledge, there is no implementation of DT on VapourSynth.
+Thus OpenCV-Python with a large library of filters greatly increases the choices of filters.
 
-OpenCV-Python
+OpenCV-Python:
 ```python
 enhance_core = lambda img: cv2.detailEnhance(img)
-rgb = mufnp.numpy_process(rgb, gaussian_core, per_plane=False)
+rgb = mufnp.numpy_process(rgb, enhance_core, per_plane=False)
 # per_plane=False is required since we filter all of the three channels simultaneously
 ```
 
 ### Canny edge detector
-Filters that all belongs to OpenCV library can be chained together in a single function. This enables complex pipeline and also might improves the performance.
+Filters that all belong to OpenCV-Python library can be placed in a single function. This enables complex pipeline and also might improves the performance.
 
 Pure VapourSynth:
 ```python
@@ -66,7 +67,7 @@ sigma = 1.0
 gray = core.tcanny.TCanny(gray, sigma=sigma, mode=-1)
 ```
 
-OpenCV-Python
+OpenCV-Python:
 ```python
 # This time we define a function explicitly rather than using anonymous function
 def canny_core(img):
@@ -79,6 +80,26 @@ gray = mufnp.numpy_process(gray, canny_core)
 
 (The two results different from each other. I don't figure out the reason and also not care about it.)
 
+### Resize
+Pure VapourSynth:
+```python
+gray = core.resize.Bicubic(gray, 1280, 720)
+```
+
+Resize with OpenCV-Python requires a special treatment on the input of `mufnp.numpy_process` as the following, since the size of the input and output of VapourSynth's [std.ModifyFrame](http://www.vapoursynth.com/doc/functions/modifyframe.html) should be identical.
+
+OpenCV-Python:
+```python
+def resize_core(blank, img):
+    return cv2.resize(img, dsize=(blank.shape[1], blank.shape[0]), interpolation=cv2.INTER_CUBIC)
+
+blank_clip = core.std.BlankClip(gray, width=1280, height=720)
+gray = mufnp.numpy_process([blank_clip, gray], resize_core)
+```
+
+(Again the results are not identical.)
+
+
 ## Limitation
 1. Currently the temporal filters do not work. Specifically, I do not figure out how to use them inside VapourSynth's [std.ModifyFrame](http://www.vapoursynth.com/doc/functions/modifyframe.html), which is the filter used to support NumPy-based filters.
-2. Some OpenCV's filters like [cv2.denoise_TVL1](https://docs.opencv.org/3.4.1/d1/d79/group__photo__denoise.html#ga7602ed5ae17b7de40152b922227c4e4f) also do not work. They have a parameter where the result will be stored, but I can't copy the results to VapourSynth's output arrays.
+2. Some OpenCV-Python's filters like [cv2.denoise_TVL1](https://docs.opencv.org/3.4.1/d1/d79/group__photo__denoise.html#ga7602ed5ae17b7de40152b922227c4e4f) also do not work. They have a parameter where the result will be stored, but I can't copy the results to VapourSynth's output array.
