@@ -35,27 +35,27 @@ In the following examples, I assume that the OpenCV-Python library has been imop
 Pure VapourSynth:
 ```python
 sigma = 1.0
-gray = core.tcanny.TCanny(gray, sigma=sigma, mode=-1)
+output = core.tcanny.TCanny(gray, sigma=sigma, mode=-1)
 ```
 OpenCV-Python:
 ```python
 sigma = 1.0
 ksize = (round(sigma*3)*2+1, round(sigma*3)*2+1)
 gaussian_core = lambda img: cv2.GaussianBlur(img, ksize=ksize, sigmaX=sigma)
-gray = mufnp.numpy_process(gray, gaussian_core)
+output = mufnp.numpy_process(gray, gaussian_core)
 ```
 
 I like to denote a function which inputs and outputs NumPy data by suffix `_core`.
 
-### Detail enhancement on RGB using [Domain Transform](http://inf.ufrgs.br/~eslgastal/DomainTransform/)
+### Detail enhancement on RGB using [Domain Transform](https://inf.ufrgs.br/~eslgastal/DomainTransform/)
 To the best of my knowledge, there is no implementation of DT on VapourSynth.
 Thus OpenCV-Python with a large library of filters greatly increases the choices of filters.
 
 OpenCV-Python:
 ```python
 enhance_core = lambda img: cv2.detailEnhance(img)
-rgb = mufnp.numpy_process(rgb, enhance_core, per_plane=False)
-# per_plane=False is required since we filter all of the three channels simultaneously
+output = mufnp.numpy_process(rgb, enhance_core, input_per_plane=False, output_per_plane=False)
+# ***_per_plane=False is required since we filter all of the three channels simultaneously
 ```
 
 ### Canny edge detector
@@ -64,7 +64,7 @@ Filters that all belong to OpenCV-Python library can be placed in a single funct
 Pure VapourSynth:
 ```python
 sigma = 1.0
-gray = core.tcanny.TCanny(gray, sigma=sigma, mode=-1)
+output = core.tcanny.TCanny(gray, sigma=sigma, mode=-1)
 ```
 
 OpenCV-Python:
@@ -75,7 +75,7 @@ def canny_core(img):
     edge = cv2.Canny(blur, threshold1=1.0, threshold2=8.0)
     return edge
 
-gray = mufnp.numpy_process(gray, canny_core)
+output = mufnp.numpy_process(gray, canny_core)
 ```
 
 (The two results different from each other. I don't figure out the reason and also not care about it.)
@@ -83,22 +83,57 @@ gray = mufnp.numpy_process(gray, canny_core)
 ### Resize
 Pure VapourSynth:
 ```python
-gray = core.resize.Bicubic(gray, 1280, 720)
+output = core.resize.Bicubic(gray, 1280, 720)
 ```
 
-Resize with OpenCV-Python requires a special treatment on the input of `mufnp.numpy_process` as the following, since the size of the input and output of VapourSynth's [std.ModifyFrame](http://www.vapoursynth.com/doc/functions/modifyframe.html) should be identical.
+Resize or other operator in OpenCV-Python which alter the format of the input require a special treatment on the input of `mufnp.numpy_process` as the following, since the format of the first input and the output of VapourSynth's [std.ModifyFrame](http://www.vapoursynth.com/doc/functions/modifyframe.html) should be identical.
 
-OpenCV-Python:
+OpenCV-Python (v1):
 ```python
-def resize_core(blank, img):
+def resize_core1(blank, img):
     return cv2.resize(img, dsize=(blank.shape[1], blank.shape[0]), interpolation=cv2.INTER_CUBIC)
 
 blank_clip = core.std.BlankClip(gray, width=1280, height=720)
-gray = mufnp.numpy_process([blank_clip, gray], resize_core)
+output = mufnp.numpy_process([blank_clip, gray], resize_core1)
 ```
 
-(Again the results are not identical.)
+OpenCV-Python (v2):
+```python
+def resize_core2(img, w, h):
+    return cv2.resize(img, dsize=(w, h), interpolation=cv2.INTER_CUBIC)
 
+blank_clip = core.std.BlankClip(gray, width=1280, height=720)
+output = mufnp.numpy_process([blank_clip, gray], resize_core2, w=1280, h=720, omit_first_clip=True)
+```
+
+(Again, the results are not identical.)
+
+### [Pencil Drawing Production](https://www.cse.cuhk.edu.hk/~leojia/projects/pencilsketch/pencil_drawing.htm)
+OpenCV-Python (grayscale output):
+```python
+pencil_core1 = lambda img: cv2.pencilSketch(img)[0]
+blank_clip = core.std.BlankClip(rgb, format=vs.GRAY8)
+output = mufnp.numpy_process([blank_clip, rgb], pencil_core1, input_per_plane=False, omit_first_clip=True)
+```
+
+OpenCV-Python (color output):
+```python
+pencil_core2 = lambda img: cv2.pencilSketch(img)[1]
+output = mufnp.numpy_process(rgb, pencil_core2, input_per_plane=False, output_per_plane=False)
+```
+
+### [Guided Filter](http://kaiminghe.com/eccv10/index.html)
+OpenCV-Python (use grayscale to guide the filtering on RGB):
+```python
+gf_core = lambda img, guide: cv2.ximgproc.guidedFilter(guide, img, radius=4, eps=100)
+output = mufnp.numpy_process([rgb, gray], gf_core, input_per_plane=False, output_per_plane=False)
+```
+
+OpenCV-Python (use RGB to guide the filtering on RGB):
+```python
+gf_core = lambda img, guide: cv2.ximgproc.guidedFilter(guide, img, radius=4, eps=100)
+output = mufnp.numpy_process([rgb, rgb], gf_core, input_per_plane=False, output_per_plane=False)
+```
 
 ## Limitation
 1. Currently the temporal filters do not work. Specifically, I do not figure out how to use them inside VapourSynth's [std.ModifyFrame](http://www.vapoursynth.com/doc/functions/modifyframe.html), which is the filter used to support NumPy-based filters.
