@@ -35,27 +35,27 @@ print(cv2.__version__)
 纯 VapourSynth 版：
 ```python
 sigma = 1.0
-gray = core.tcanny.TCanny(gray, sigma=sigma, mode=-1)
+output = core.tcanny.TCanny(gray, sigma=sigma, mode=-1)
 ```
 OpenCV-Python 版：
 ```python
 sigma = 1.0
 ksize = (round(sigma*3)*2+1, round(sigma*3)*2+1)
 gaussian_core = lambda img: cv2.GaussianBlur(img, ksize=ksize, sigmaX=sigma)
-gray = mufnp.numpy_process(gray, gaussian_core)
+output = mufnp.numpy_process(gray, gaussian_core)
 ```
 
 我喜欢在函数名的后面加上 `_core` 来表示它的输入输出是 NumPy 中的数据。
 
-### 使用 [Domain Transform](http://inf.ufrgs.br/~eslgastal/DomainTransform/) 增强 RGB 图像
+### 使用 [Domain Transform](https://inf.ufrgs.br/~eslgastal/DomainTransform/) 增强 RGB 图像
 据我所知，在 VapourSynth 上还没有 DT 这个函数的实现。
 因此，有着大量函数的 OpenCV-Python 极大地增加了滤镜的选择。
 
 OpenCV-Python 版：
 ```python
 enhance_core = lambda img: cv2.detailEnhance(img)
-rgb = mufnp.numpy_process(rgb, gaussian_core, per_plane=False)
-# 因为我们同时处理三个平面，所以 per_plane=False 是必要的
+output = mufnp.numpy_process(rgb, gaussian_core, input_per_plane=False, output_per_plane=False)
+# 因为我们同时处理三个平面，所以 ***_per_plane=False 是必要的
 ```
 
 ### Canny 边缘检测算子
@@ -64,7 +64,7 @@ rgb = mufnp.numpy_process(rgb, gaussian_core, per_plane=False)
 纯 VapourSynth 版：
 ```python
 sigma = 1.0
-gray = core.tcanny.TCanny(gray, sigma=sigma, mode=-1)
+output = core.tcanny.TCanny(gray, sigma=sigma, mode=-1)
 ```
 
 OpenCV-Python 版：
@@ -75,7 +75,7 @@ def canny_core(img):
     edge = cv2.Canny(blur, threshold1=1.0, threshold2=8.0)
     return edge
 
-gray = mufnp.numpy_process(gray, canny_core)
+output = mufnp.numpy_process(gray, canny_core)
 ```
 
 （两者的输出不同。我不知道也不关心为什么会这样。）
@@ -83,21 +83,57 @@ gray = mufnp.numpy_process(gray, canny_core)
 ### Resize
 纯 VapourSynth 版：
 ```python
-gray = core.resize.Bicubic(gray, 1280, 720)
+output = core.resize.Bicubic(gray, 1280, 720)
 ```
 
-通过 OpenCV-Python 进行 resize 需要对 `mufnp.numpy_process` 的输入进行特殊处理，就像下面所展示的那样，因为 VapourSynth 的 [std.ModifyFrame](http://www.vapoursynth.com/doc/functions/modifyframe.html) 要求输入输出的大小必须相同。
+对于 OpenCV-Python 中的 resize 等改变输出的格式的操作，需要对 `mufnp.numpy_process` 的输入进行特殊处理，就像下面所展示的那样，因为 VapourSynth 的 [std.ModifyFrame](http://www.vapoursynth.com/doc/functions/modifyframe.html) 要求输入输出的格式必须相同。
 
-OpenCV-Python 版：
+OpenCV-Python v1版：
 ```python
-def resize_core(blank, img):
+def resize_core1(blank, img):
     return cv2.resize(img, dsize=(blank.shape[1], blank.shape[0]), interpolation=cv2.INTER_CUBIC)
 
 blank_clip = core.std.BlankClip(gray, width=1280, height=720)
-gray = mufnp.numpy_process([blank_clip, gray], resize_core)
+output = mufnp.numpy_process([blank_clip, gray], resize_core1)
+```
+
+OpenCV-Python v2版：
+```python
+def resize_core2(img, w, h):
+    return cv2.resize(img, dsize=(w, h), interpolation=cv2.INTER_CUBIC)
+
+blank_clip = core.std.BlankClip(gray, width=1280, height=720)
+output = mufnp.numpy_process([blank_clip, gray], resize_core2, w=1280, h=720, omit_first_clip=True)
 ```
 
 （再一次，两者的输出不同。）
+
+### [铅笔画化](https://www.cse.cuhk.edu.hk/~leojia/projects/pencilsketch/pencil_drawing.htm)
+OpenCV-Python （灰度输出）：
+```python
+pencil_core1 = lambda img: cv2.pencilSketch(img)[0]
+blank_clip = core.std.BlankClip(rgb, format=vs.GRAY8)
+output = mufnp.numpy_process([blank_clip, rgb], pencil_core1, input_per_plane=False, omit_first_clip=True)
+```
+
+OpenCV-Python （彩色输出）
+```python
+pencil_core2 = lambda img: cv2.pencilSketch(img)[1]
+output = mufnp.numpy_process(rgb, pencil_core2, input_per_plane=False, output_per_plane=False)
+```
+
+### [引导滤波](http://kaiminghe.com/eccv10/index.html)
+OpenCV-Python （使用灰度图引导 RGB 上的处理）：
+```python
+gf_core = lambda img, guide: cv2.ximgproc.guidedFilter(guide, img, radius=4, eps=100)
+output = mufnp.numpy_process([rgb, gray], gf_core, input_per_plane=False, output_per_plane=False)
+```
+
+OpenCV-Python （使用 RGB 引导 RGB 上的处理）：
+```python
+gf_core = lambda img, guide: cv2.ximgproc.guidedFilter(guide, img, radius=4, eps=100)
+output = mufnp.numpy_process([rgb, rgb], gf_core, input_per_plane=False, output_per_plane=False)
+```
 
 
 ## 限制
