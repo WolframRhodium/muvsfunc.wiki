@@ -6,7 +6,8 @@ The installation part targets Windows platform, but similar methods should also 
 
 1. Install pip (It should have been installed after you install Python normaly) and make sure it works (for example, type `pip -V` in the shell to check the version of pip).
 
-2. Compile NumPy and OpenCV-Python or download prebuilt packages from [NumPy](https://www.lfd.uci.edu/~gohlke/pythonlibs/#numpy) and [OpenCV-Python](https://www.lfd.uci.edu/~gohlke/pythonlibs/#opencv). 
+2. Compile NumPy and OpenCV-Python, or download prebuilt packages from [NumPy](https://www.lfd.uci.edu/~gohlke/pythonlibs/#numpy) and [OpenCV-Python](https://www.lfd.uci.edu/~gohlke/pythonlibs/#opencv).
+Or simply run `pip install numpy opencv-python` (or `pip install numpy opencv-python opencv-contrib-python` if you need the contrib module) and then jump to 4.
 
 3. Install the two packages by typing `pip install *.whl` in the shell.
 
