@@ -7,6 +7,7 @@
 1. 安装 pip （如果你正常安装了 Python，它应该也被安装了） 并确保它能正确工作 （例如， 在 shell 中输入 `pip -V` 以检查 pip 的版本）。
 
 2. 编译 NumPy 和 OpenCV-Python， 或者从 [NumPy](https://www.lfd.uci.edu/~gohlke/pythonlibs/#numpy) 和 [OpenCV-Python](https://www.lfd.uci.edu/~gohlke/pythonlibs/#opencv) 下载预编译的包。
+或者运行 `pip install numpy opencv-python` (或 `pip install numpy opencv-python opencv-contrib-python` 如果你需要安装 contrib 模块) 并跳到4。
 
 3. 在 shell 中输入 `pip install *.whl` 安装两个库。
 
