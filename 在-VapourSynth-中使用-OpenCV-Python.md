@@ -7,7 +7,6 @@
 1. 安装 pip （如果你正常安装了 Python，它应该也被安装了） 并确保它能正确工作 （例如， 在 shell 中输入 `pip -V` 以检查 pip 的版本）。
 
 2. 编译 NumPy 和 OpenCV-Python， 或者从 [NumPy](https://www.lfd.uci.edu/~gohlke/pythonlibs/#numpy) 和 [OpenCV-Python](https://www.lfd.uci.edu/~gohlke/pythonlibs/#opencv) 下载预编译的包。
-或者运行 `pip install numpy opencv-python` (或 `pip install numpy opencv-python opencv-contrib-python` 如果你需要安装 contrib 模块) 并跳到4。
 
 3. 在 shell 中输入 `pip install *.whl` 安装两个库。
 
@@ -137,6 +136,17 @@ output = mufnp.numpy_process([rgb, rgb], gf_core, input_per_plane=False, output_
 ```
 
 
+### [图像修复](https://zh.wikipedia.org/wiki/%E5%9B%BE%E5%83%8F%E4%BF%AE%E5%A4%8D)
+```python
+def inpaint_core(img, mask, radius=1, flags=cv2.INPAINT_NS):
+    dst = np.empty_like(img)
+    cv2.inpaint(img, mask, inpaintRadius=radius, flags=flags)
+    return dst
+
+inpainting = mufnp.numpy_process([gray, mask], inpaint_core, radius=1, flags=cv2.INPAINT_NS)
+inpainting = core.std.MaskedMerge(gray, inpainting, mask)
+```
+
+
 ## 限制
 1. 现在时域的函数不能正常工作。具体来说，我不知道怎么在 [std.ModifyFrame](http://www.vapoursynth.com/doc/functions/modifyframe.html) 这个支持函数中使用它们。
-2. 有些 OpenCV-Python 的函数例如 [cv2.denoise_TVL1](https://docs.opencv.org/3.4.1/d1/d79/group__photo__denoise.html#ga7602ed5ae17b7de40152b922227c4e4f) 也不能工作。它们会把输出放在一个额外的参数里面，但是我不知道怎么把这个参数里的数据复制到 VapourSynth 的输出中。
