@@ -114,27 +114,27 @@ output = mufnp.numpy_process([blank_clip, gray], resize_core2, w=1280, h=720, om
 （再一次，两者的输出不同。）
 
 ### [铅笔画化](https://www.cse.cuhk.edu.hk/~leojia/projects/pencilsketch/pencil_drawing.htm)
-OpenCV-Python （灰度输出）：
+OpenCV-Python 版（灰度输出）：
 ```python
 pencil_core1 = lambda img: cv2.pencilSketch(img)[0]
 blank_clip = core.std.BlankClip(rgb, format=vs.GRAY8)
 output = mufnp.numpy_process([blank_clip, rgb], pencil_core1, input_per_plane=False, omit_first_clip=True)
 ```
 
-OpenCV-Python （彩色输出）
+OpenCV-Python 版（彩色输出）
 ```python
 pencil_core2 = lambda img: cv2.pencilSketch(img)[1]
 output = mufnp.numpy_process(rgb, pencil_core2, input_per_plane=False, output_per_plane=False)
 ```
 
 ### [引导滤波](http://kaiminghe.com/eccv10/index.html)
-OpenCV-Python （使用灰度图引导 RGB 上的处理）：
+OpenCV-Python 版（使用灰度图引导 RGB 上的处理）：
 ```python
 gf_core = lambda img, guide: cv2.ximgproc.guidedFilter(guide, img, radius=4, eps=100)
 output = mufnp.numpy_process([rgb, gray], gf_core, input_per_plane=False, output_per_plane=False)
 ```
 
-OpenCV-Python （使用 RGB 引导 RGB 上的处理）：
+OpenCV-Python 版（使用 RGB 引导 RGB 上的处理）：
 ```python
 gf_core = lambda img, guide: cv2.ximgproc.guidedFilter(guide, img, radius=4, eps=100)
 output = mufnp.numpy_process([rgb, rgb], gf_core, input_per_plane=False, output_per_plane=False)
@@ -142,7 +142,7 @@ output = mufnp.numpy_process([rgb, rgb], gf_core, input_per_plane=False, output_
 
 
 ### [图像修复](https://zh.wikipedia.org/wiki/%E5%9B%BE%E5%83%8F%E4%BF%AE%E5%A4%8D)
-OpenCV-Python：
+OpenCV-Python 版：
 ```python
 def inpaint_core(img, mask, radius=1, flags=cv2.INPAINT_NS):
     dst = np.empty_like(img)
