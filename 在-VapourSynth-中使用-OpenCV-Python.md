@@ -29,7 +29,12 @@ print(cv2.__version__)
 
 值得一提的是，不同的 OpenCV-Python 的函数对于输入的格式有不同的限制。使用前你最好在 [OpenCV 官方文档](https://docs.opencv.org/3.4.1/) 中确认这些限制。
 
-在以下样例中，我假定 OpenCV-Python 库已经通过 `import cv2` 导入，支持脚本已经通过 `import muvsfunc_numpy as mufnp` 导入。
+在以下样例中，我假定已通过以下代码导入库
+```python
+import numpy as np
+import cv2
+import muvsfunc_numpy as mufnp
+```
 
 ### 在灰度图上的高斯模糊
 纯 VapourSynth 版：
@@ -137,6 +142,7 @@ output = mufnp.numpy_process([rgb, rgb], gf_core, input_per_plane=False, output_
 
 
 ### [图像修复](https://zh.wikipedia.org/wiki/%E5%9B%BE%E5%83%8F%E4%BF%AE%E5%A4%8D)
+OpenCV-Python：
 ```python
 def inpaint_core(img, mask, radius=1, flags=cv2.INPAINT_NS):
     dst = np.empty_like(img)
