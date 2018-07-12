@@ -138,7 +138,10 @@ output = mufnp.numpy_process([rgb, rgb], gf_core, input_per_plane=False, output_
 
 
 ### [Inpainting](https://en.wikipedia.org/wiki/Inpainting)
+OpenCV-Python:
 ```python
+import numpy as np
+
 def inpaint_core(img, mask, radius=1, flags=cv2.INPAINT_NS):
     dst = np.empty_like(img)
     cv2.inpaint(img, mask, inpaintRadius=radius, flags=flags)
