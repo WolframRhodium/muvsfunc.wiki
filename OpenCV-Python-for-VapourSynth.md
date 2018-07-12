@@ -136,6 +136,17 @@ gf_core = lambda img, guide: cv2.ximgproc.guidedFilter(guide, img, radius=4, eps
 output = mufnp.numpy_process([rgb, rgb], gf_core, input_per_plane=False, output_per_plane=False)
 ```
 
+
+### [Inpainting](https://en.wikipedia.org/wiki/Inpainting)
+```python
+def inpaint_core(img, mask, radius=1, flags=cv2.INPAINT_NS):
+    dst = np.empty_like(img)
+    cv2.inpaint(img, mask, inpaintRadius=radius, flags=flags)
+    return dst
+
+inpainting = mufnp.numpy_process([gray, mask], inpaint_core, radius=1, flags=cv2.INPAINT_NS)
+inpainting = core.std.MaskedMerge(gray, inpainting, mask)
+```
+
 ## Limitation
 1. Currently the temporal filters do not work. Specifically, I do not figure out how to use them inside VapourSynth's [std.ModifyFrame](http://www.vapoursynth.com/doc/functions/modifyframe.html), which is the filter used to support NumPy-based filters.
-2. Some OpenCV-Python's filters like [cv2.denoise_TVL1](https://docs.opencv.org/3.4.1/d1/d79/group__photo__denoise.html#ga7602ed5ae17b7de40152b922227c4e4f) also do not work. They have a parameter where the result will be stored, but I can't copy the results to VapourSynth's output array.
