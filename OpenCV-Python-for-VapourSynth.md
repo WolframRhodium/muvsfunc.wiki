@@ -30,7 +30,12 @@ To make OpenCV-Python's functions work on VapourSynth, you only need to define a
 
 It should be noted that different OpenCV-Python's filters have different requirments on the formats of inputs. You'd better check the [official documentation of OpenCV](https://docs.opencv.org/3.4.1/) before you use them.
 
-In the following examples, I assume that the OpenCV-Python library has been imoprted by `import cv2`, and the script has been imported by `import muvsfunc_numpy as mufnp`.
+In the following examples, I assume that libraries have been imported by
+```python
+import numpy as np
+import cv2
+import muvsfunc_numpy as mufnp
+```
 
 ### Gaussian blur on grayscale
 Pure VapourSynth:
@@ -140,8 +145,6 @@ output = mufnp.numpy_process([rgb, rgb], gf_core, input_per_plane=False, output_
 ### [Inpainting](https://en.wikipedia.org/wiki/Inpainting)
 OpenCV-Python:
 ```python
-import numpy as np
-
 def inpaint_core(img, mask, radius=1, flags=cv2.INPAINT_NS):
     dst = np.empty_like(img)
     cv2.inpaint(img, mask, inpaintRadius=radius, flags=flags)
