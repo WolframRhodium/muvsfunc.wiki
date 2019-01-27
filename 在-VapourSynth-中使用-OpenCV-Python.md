@@ -58,7 +58,8 @@ output = mufnp.numpy_process(gray, gaussian_core)
 
 OpenCV-Python 版：
 ```python
-enhance_core = lambda img: cv2.detailEnhance(img)
+# enhance_core = lambda img: cv2.detailEnhance(img)
+enhace_core = cv2.detailEnhance # 使用别名
 output = mufnp.numpy_process(rgb, gaussian_core, input_per_plane=False, output_per_plane=False)
 # 因为我们同时处理三个平面，所以 ***_per_plane=False 是必要的
 ```
@@ -69,7 +70,7 @@ output = mufnp.numpy_process(rgb, gaussian_core, input_per_plane=False, output_p
 纯 VapourSynth 版：
 ```python
 sigma = 1.0
-output = core.tcanny.TCanny(gray, sigma=sigma, mode=-1)
+output = core.tcanny.TCanny(gray, sigma=sigma, mode=0)
 ```
 
 OpenCV-Python 版：
