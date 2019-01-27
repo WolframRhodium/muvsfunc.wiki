@@ -59,7 +59,8 @@ Thus OpenCV-Python with a large library of filters greatly increases the choices
 
 OpenCV-Python:
 ```python
-enhance_core = lambda img: cv2.detailEnhance(img)
+# enhance_core = lambda img: cv2.detailEnhance(img)
+enhace_core = cv2.detailEnhance # aliasing
 output = mufnp.numpy_process(rgb, enhance_core, input_per_plane=False, output_per_plane=False)
 # ***_per_plane=False is required since we filter all of the three channels simultaneously
 ```
@@ -70,7 +71,7 @@ Filters that all belong to OpenCV-Python library can be placed in a single funct
 Pure VapourSynth:
 ```python
 sigma = 1.0
-output = core.tcanny.TCanny(gray, sigma=sigma, mode=-1)
+output = core.tcanny.TCanny(gray, sigma=sigma, mode=0)
 ```
 
 OpenCV-Python:
