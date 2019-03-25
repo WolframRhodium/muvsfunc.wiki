@@ -16,13 +16,16 @@ The `WaDIQaM_FR` and `PSNR` scores are evaluated between the cropped (`left=16, 
 
 The `WaDIQaM_NR` score is evaluated on the cropped (`left=16, right=16, top=12, bottom=12`) SR image.
 
-## Results
+## Results (Rank by PSNR)
 
 Algorithm | PSNR, higher is better (std) | WaDIQaM_FR, lower is better (std) | WaDIQaM_NR, lower is better (std)
 :---------------------------:|:---------------:|:--------------:|:---------------:
  _Origin_                    | 100.000 (0.000) | 11.915 (1.253) | 37.828 (11.788)
  EDSR (baseline)             |  48.481 (3.230) | 11.934 (1.875) | 38.609 (11.782)
+ MDSR (baseline)             |  48.214 (3.241) | 12.050 (2.078) | 38.623 (11.771)
+ CARN                        |  47.825 (3.139) | 11.871 (2.185) | 38.593 (11.824)
  MR-ESPCN (Y)                |  47.717 (3.506) | 12.392 (2.090) | 38.217 (11.750)
+ MDSR (baseline, jpeg)       |  47.704 (3.201) | 12.103 (1.866) | 39.026 (11.759)
  CARN-Mobile                 |  47.025 (3.378) | 12.231 (2.222) | 38.706 (11.760)
  waifu2x (upconv7, noise=-1) |  45.466 (3.397) | 14.745 (3.074) | 40.570 (11.637)
  IDN (Y)                     |  45.250 (3.511) | 14.832 (2.479) | 40.242 (11.871)
