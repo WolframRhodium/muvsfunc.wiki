@@ -30,7 +30,13 @@ Algorithm | PSNR, higher is better (std) | WaDIQaM_FR, lower is better (std) | W
  waifu2x (upconv7, noise=-1) |  45.466 (3.397) | 14.745 (3.074) | 40.570 (11.637)
  IDN (Y)                     |  45.250 (3.511) | 14.832 (2.479) | 40.242 (11.871)
  waifu2x (upconv7, noise=0)  |  44.301 (3.170) | 14.446 (3.723) | 41.632 (11.104)
+ Catmull-Rom (invks)         |  44.110 (4.278) | 16.543 (3.336) | 40.357 (11.149)
  nnedi3 (Y, nsize=0, nns=3, qual=2) | 43.881 (4.005) | 17.351 (3.366) | 42.119 (11.136)
+ Lanczos4                    |  43.253 (4.286) | 18.649 (4.077) | 42.227 (11.135)
+ Lanczos4 (noring)           |  43.013 (4.272) | 18.924 (4.251) | 42.485 (11.163)
+ Lanczos3                    |  42.905 (4.315) | 19.206 (4.353) | 42.452 (10.946)
+ Lanczos3 (noring)           |  42.756 (4.295) | 19.323 (4.427) | 42.633 (11.037)
+ Spline36                    |  42.569 (4.330) | 19.843 (4.603) | 42.917 (10.904)
  Catmull-Rom                 |  41.382 (4.344) | 21.855 (5.270) | 44.157 (10.887)
 
 **Please note that the results may be _biased_** (model conversion may be wrong, the experiment setting is ideal, etc).
