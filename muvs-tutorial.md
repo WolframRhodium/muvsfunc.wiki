@@ -68,8 +68,10 @@ Calls to VapourSynth functions will be written to the file `transformed_code.vpy
 For example, 
 ```python3
 with options.record("hqdering_mod.vpy"):
+with options.record("hqdering_mod.vpy"):
     src = core.std.BlankClip(width=1920, height=1080, format=vs.YUV420P8)
-    res = haf.HQDeringmod(src)
+    flt = core.resize.Bicubic(src, 1280, 720, format=vs.YUV420P16)
+    res = haf.HQDeringmod(src).resize.Bicubic(format=vs.YUV420P10)
     res.set_output()
 ```
 
@@ -81,57 +83,63 @@ from vapoursynth import core
 # output: 1920 x 1080, YUV420P8, 240 frames, 24/1 fps
 clip0 = core.std.BlankClip(width=1920, height=1080, format=vs.PresetFormat.YUV420P8)
 
-clip1 = core.std.Convolution(clip=clip0, matrix=[1, 2, 1, 2, 4, 2, 1, 2, 1], planes=[0])
+# width: 1920 -> 1280, height: 1080 -> 720, format: YUV420P8 -> YUV420P16
+clip1 = core.resize.Bicubic(clip=clip0, width=1280, height=720, format=vs.PresetFormat.YUV420P16)
 
-clip2 = core.std.Convolution(clip=clip1, matrix=[1, 1, 1, 1, 1, 1, 1, 1, 1], planes=[0])
+clip2 = core.std.Convolution(clip=clip0, matrix=[1, 2, 1, 2, 4, 2, 1, 2, 1], planes=[0])
 
-clip3 = core.ctmf.CTMF(clip=clip0, radius=2, planes=[0])
+clip3 = core.std.Convolution(clip=clip2, matrix=[1, 1, 1, 1, 1, 1, 1, 1, 1], planes=[0])
 
-# output: 1920 x 1080, YUV420P8, 240 frames, 24/1 fps
-clip4 = core.std.Expr(clips=[clip0, clip2, clip3], expr=['x y - x z - * 0 < x x y - abs x z - abs < y z ? ?', '', ''])
-
-clip5 = core.std.Median(clip=clip4, planes=[0])
-
-clip6 = core.std.Convolution(clip=clip5, matrix=[1, 2, 1, 2, 4, 2, 1, 2, 1], planes=[0])
-
-clip7 = core.std.MakeDiff(clipa=clip5, clipb=clip6, planes=[0])
-
-clip8 = core.std.MakeDiff(clipa=clip0, clipb=clip4, planes=[0])
-
-clip9 = core.rgvs.Repair(clip=clip7, repairclip=clip8, mode=[1, 0, 0])
+clip4 = core.ctmf.CTMF(clip=clip0, radius=2, planes=[0])
 
 # output: 1920 x 1080, YUV420P8, 240 frames, 24/1 fps
-clip10 = core.std.Expr(clips=[clip9, clip7], expr=['x 128 - abs y 128 - abs <= x y ?', '', ''])
+clip5 = core.std.Expr(clips=[clip0, clip3, clip4], expr=['x y - x z - * 0 < x x y - abs x z - abs < y z ? ?', '', ''])
 
-clip11 = core.std.MergeDiff(clipa=clip4, clipb=clip10, planes=[0])
+clip6 = core.std.Median(clip=clip5, planes=[0])
 
-clip12 = core.rgvs.Repair(clip=clip0, repairclip=clip11, mode=[24, 0, 0])
+clip7 = core.std.Convolution(clip=clip6, matrix=[1, 2, 1, 2, 4, 2, 1, 2, 1], planes=[0])
 
-# output: 1920 x 1080, YUV420P8, 240 frames, 24/1 fps
-clip13 = core.std.Expr(clips=[clip12, clip0], expr=['  x   y  >    x   y  -  abs  3.0 <=  x    x   y  -  abs  6.0 >=  y    y    x   y  -  6.0   x   y  -  abs  - * 0.3333333333333333 * +  ? ?     x   y  -  abs  12.0 <=  x    x   y  -  abs  24.0 >=  y    y    x   y  -  24.0   x   y  -  abs  - * 0.08333333333333333 * +  ? ?  ? ', '', ''])
+clip8 = core.std.MakeDiff(clipa=clip6, clipb=clip7, planes=[0])
 
-clip14 = core.std.Sobel(clip=clip0, planes=[0])
+clip9 = core.std.MakeDiff(clipa=clip0, clipb=clip5, planes=[0])
 
-clip15 = core.std.Expr(clips=clip14, expr=['x 60 < 0 x ?', ''])
-
-clip16 = core.std.Median(clip=clip15, planes=[0])
-
-clip17 = core.misc.Hysteresis(clipa=clip16, clipb=clip15, planes=[0])
-
-clip18 = core.std.Maximum(clip=clip17, planes=[0], coordinates=[1, 1, 1, 1, 1, 1, 1, 1])
-
-clip19 = core.std.Inflate(clip=clip18, planes=[0])
-
-clip20 = core.std.Inflate(clip=clip17, planes=[0])
-
-clip21 = core.std.Minimum(clip=clip20, planes=[0])
+clip10 = core.rgvs.Repair(clip=clip8, repairclip=clip9, mode=[1, 0, 0])
 
 # output: 1920 x 1080, YUV420P8, 240 frames, 24/1 fps
-clip22 = core.std.Expr(clips=[clip19, clip21], expr=['x 255 y - * 255 /', ''])
+clip11 = core.std.Expr(clips=[clip10, clip8], expr=['x 128 - abs y 128 - abs <= x y ?', '', ''])
 
-clip23 = core.std.MaskedMerge(clipa=clip0, clipb=clip13, mask=clip22, planes=[0], first_plane=True)
+clip12 = core.std.MergeDiff(clipa=clip5, clipb=clip11, planes=[0])
 
-clip23.set_output()
+clip13 = core.rgvs.Repair(clip=clip0, repairclip=clip12, mode=[24, 0, 0])
+
+# output: 1920 x 1080, YUV420P8, 240 frames, 24/1 fps
+clip14 = core.std.Expr(clips=[clip13, clip0], expr=['  x   y  >    x   y  -  abs  3.0 <=  x    x   y  -  abs  6.0 >=  y    y    x   y  -  6.0   x   y  -  abs  - * 0.3333333333333333 * +  ? ?     x   y  -  abs  12.0 <=  x    x   y  -  abs  24.0 >=  y    y    x   y  -  24.0   x   y  -  abs  - * 0.08333333333333333 * +  ? ?  ? ', '', ''])
+
+clip15 = core.std.Sobel(clip=clip0, planes=[0])
+
+clip16 = core.std.Expr(clips=clip15, expr=['x 60 < 0 x ?', ''])
+
+clip17 = core.std.Median(clip=clip16, planes=[0])
+
+clip18 = core.misc.Hysteresis(clipa=clip17, clipb=clip16, planes=[0])
+
+clip19 = core.std.Maximum(clip=clip18, planes=[0], coordinates=[1, 1, 1, 1, 1, 1, 1, 1])
+
+clip20 = core.std.Inflate(clip=clip19, planes=[0])
+
+clip21 = core.std.Inflate(clip=clip18, planes=[0])
+
+clip22 = core.std.Minimum(clip=clip21, planes=[0])
+
+# output: 1920 x 1080, YUV420P8, 240 frames, 24/1 fps
+clip23 = core.std.Expr(clips=[clip20, clip22], expr=['x 255 y - * 255 /', ''])
+
+clip24 = core.std.MaskedMerge(clipa=clip0, clipb=clip14, mask=clip23, planes=[0], first_plane=True)
+
+# format: YUV420P8 -> YUV420P10
+clip25 = core.resize.Bicubic(clip=clip24, format=vs.PresetFormat.YUV420P10)
+
+clip25.set_output()
 ```
 
 [Callable](https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable) objects can not be exported currently.
