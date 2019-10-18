@@ -6,7 +6,7 @@
 Most of the existing VapourSynth-Python code is legacy code in this interface, 
 except the syntax for clip concatenation and multiplication is abandoned.
 
-Use `std.Splice([clip1, clip2, clip3])` for `clip1 + clip2 + clip3` and `std.Splice([clip] * N)` for `clip * N` instead.
+Use `std.Splice([clip1, clip2, clip3])` for `clip1 + clip2 + clip3` and `std.Loop(clip, times=N)` for `clip * N` instead.
 
 ## Usage
 The following header is suggested in `.vpy` file.
