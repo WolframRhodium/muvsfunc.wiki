@@ -47,7 +47,7 @@ Note that `them` is not computed eagerly.
 
 If that is desired, `.compute()` method can be used
 ```python3
-them = them.compute(plane=0)
+them = them.compute(planes=0)
 ```
 
 ## Simple plane extraction syntax
