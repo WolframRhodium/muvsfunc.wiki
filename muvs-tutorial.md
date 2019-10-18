@@ -86,14 +86,14 @@ clip0 = core.std.BlankClip(width=1920, height=1080, format=vs.PresetFormat.YUV42
 # width: 1920 -> 1280, height: 1080 -> 720, format: YUV420P8 -> YUV420P16
 clip1 = core.resize.Bicubic(clip=clip0, width=1280, height=720, format=vs.PresetFormat.YUV420P16)
 
-clip2 = core.std.Convolution(clip=clip0, matrix=[1, 2, 1, 2, 4, 2, 1, 2, 1], planes=[0])
+clip2 = core.std.Convolution(clip=clip1, matrix=[1, 2, 1, 2, 4, 2, 1, 2, 1], planes=[0])
 
 clip3 = core.std.Convolution(clip=clip2, matrix=[1, 1, 1, 1, 1, 1, 1, 1, 1], planes=[0])
 
-clip4 = core.ctmf.CTMF(clip=clip0, radius=2, planes=[0])
+clip4 = core.ctmf.CTMF(clip=clip1, radius=2, planes=[0])
 
-# output: 1920 x 1080, YUV420P8, 240 frames, 24/1 fps
-clip5 = core.std.Expr(clips=[clip0, clip3, clip4], expr=['x y - x z - * 0 < x x y - abs x z - abs < y z ? ?', '', ''])
+# output: 1280 x 720, YUV420P16, 240 frames, 24/1 fps
+clip5 = core.std.Expr(clips=[clip1, clip3, clip4], expr=['x y - x z - * 0 < x x y - abs x z - abs < y z ? ?', '', ''])
 
 clip6 = core.std.Median(clip=clip5, planes=[0])
 
@@ -101,23 +101,23 @@ clip7 = core.std.Convolution(clip=clip6, matrix=[1, 2, 1, 2, 4, 2, 1, 2, 1], pla
 
 clip8 = core.std.MakeDiff(clipa=clip6, clipb=clip7, planes=[0])
 
-clip9 = core.std.MakeDiff(clipa=clip0, clipb=clip5, planes=[0])
+clip9 = core.std.MakeDiff(clipa=clip1, clipb=clip5, planes=[0])
 
 clip10 = core.rgvs.Repair(clip=clip8, repairclip=clip9, mode=[1, 0, 0])
 
-# output: 1920 x 1080, YUV420P8, 240 frames, 24/1 fps
-clip11 = core.std.Expr(clips=[clip10, clip8], expr=['x 128 - abs y 128 - abs <= x y ?', '', ''])
+# output: 1280 x 720, YUV420P16, 240 frames, 24/1 fps
+clip11 = core.std.Expr(clips=[clip10, clip8], expr=['x 32768 - abs y 32768 - abs <= x y ?', '', ''])
 
 clip12 = core.std.MergeDiff(clipa=clip5, clipb=clip11, planes=[0])
 
-clip13 = core.rgvs.Repair(clip=clip0, repairclip=clip12, mode=[24, 0, 0])
+clip13 = core.rgvs.Repair(clip=clip1, repairclip=clip12, mode=[24, 0, 0])
 
-# output: 1920 x 1080, YUV420P8, 240 frames, 24/1 fps
-clip14 = core.std.Expr(clips=[clip13, clip0], expr=['  x   y  >    x   y  -  abs  3.0 <=  x    x   y  -  abs  6.0 >=  y    y    x   y  -  6.0   x   y  -  abs  - * 0.3333333333333333 * +  ? ?     x   y  -  abs  12.0 <=  x    x   y  -  abs  24.0 >=  y    y    x   y  -  24.0   x   y  -  abs  - * 0.08333333333333333 * +  ? ?  ? ', '', ''])
+# output: 1280 x 720, YUV420P16, 240 frames, 24/1 fps
+clip14 = core.std.Expr(clips=[clip13, clip1], expr=['  x   y  >    x   y  -  abs  771.0 <=  x    x   y  -  abs  1542.0 >=  y    y    x   y  -  1542.0   x   y  -  abs  - * 0.0012970168612191958 * +  ? ?     x   y  -  abs  3084.0 <=  x    x   y  -  abs  6168.0 >=  y    y    x   y  -  6168.0   x   y  -  abs  - * 0.00032425421530479895 * +  ? ?  ? ', '', ''])
 
-clip15 = core.std.Sobel(clip=clip0, planes=[0])
+clip15 = core.std.Sobel(clip=clip1, planes=[0])
 
-clip16 = core.std.Expr(clips=clip15, expr=['x 60 < 0 x ?', ''])
+clip16 = core.std.Expr(clips=clip15, expr=['x 15420 < 0 x ?', ''])
 
 clip17 = core.std.Median(clip=clip16, planes=[0])
 
@@ -131,12 +131,12 @@ clip21 = core.std.Inflate(clip=clip18, planes=[0])
 
 clip22 = core.std.Minimum(clip=clip21, planes=[0])
 
-# output: 1920 x 1080, YUV420P8, 240 frames, 24/1 fps
-clip23 = core.std.Expr(clips=[clip20, clip22], expr=['x 255 y - * 255 /', ''])
+# output: 1280 x 720, YUV420P16, 240 frames, 24/1 fps
+clip23 = core.std.Expr(clips=[clip20, clip22], expr=['x 65535 y - * 65535 /', ''])
 
-clip24 = core.std.MaskedMerge(clipa=clip0, clipb=clip14, mask=clip23, planes=[0], first_plane=True)
+clip24 = core.std.MaskedMerge(clipa=clip1, clipb=clip14, mask=clip23, planes=[0], first_plane=True)
 
-# format: YUV420P8 -> YUV420P10
+# format: YUV420P16 -> YUV420P10
 clip25 = core.resize.Bicubic(clip=clip24, format=vs.PresetFormat.YUV420P10)
 
 clip25.set_output()
