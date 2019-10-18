@@ -40,7 +40,7 @@ options.enable_arithmetic_expr()
 
 darkstr = 1.0
 brightstr = 1.0
-them = Conditional(clp < remove, clp - (clp - remove) * darkstr, clp - (clp - remove) * darkstr)
+them = Conditional(clp < remove, clp - (clp - remove) * darkstr, clp - (clp - remove) * brightstr)
 ```
 
 Note that `them` is not computed eagerly. 
