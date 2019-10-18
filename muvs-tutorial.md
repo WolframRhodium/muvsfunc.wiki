@@ -71,7 +71,7 @@ with options.record("hqdering_mod.vpy"):
 with options.record("hqdering_mod.vpy"):
     src = core.std.BlankClip(width=1920, height=1080, format=vs.YUV420P8)
     flt = core.resize.Bicubic(src, 1280, 720, format=vs.YUV420P16)
-    res = haf.HQDeringmod(src).resize.Bicubic(format=vs.YUV420P10)
+    res = haf.HQDeringmod(flt).resize.Bicubic(format=vs.YUV420P10)
     res.set_output()
 ```
 
