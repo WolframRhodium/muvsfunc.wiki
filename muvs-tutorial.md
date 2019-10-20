@@ -1,5 +1,6 @@
 `muvs` is an experimental interface to VapourSynth. It features
 * [Infix expression for `std.Expr`](#Infix-expression)
+* [Simple common sub-expression elimination](#Common-sub-expression-elimination)
 * [Simple plane extraction syntax](#Simple-plane-extraction-syntax)
 * [Code transformation](#Code-transformation)
 
@@ -49,6 +50,13 @@ If that is desired, `.compute()` method can be used
 ```python3
 them = them.compute(planes=0)
 ```
+
+## Common sub-expression elimination
+The common sub-expression of 
+```python3
+flt = (clip_a + clip_b * clip_b) * (clip_a + clip_b * clip_b)
+```
+is eliminated, i.e. `x y y * + x y y * + *` is translated to `x y dup * + dup *`.
 
 ## Simple plane extraction syntax
 `clip.Y` can be used to extract the Y channel from a YUV clip. `clip.U`, `clip.V` can also be used to extract chrominance components. 
