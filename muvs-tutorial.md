@@ -52,7 +52,7 @@ them = them.compute(planes=0)
 ```
 
 ## Common sub-expression elimination
-The common sub-expression is eliminated. In the following example,
+Common sub-expressions are eliminated. In the following example,
 ```python3
 flt = (clip_a + clip_b * clip_b) * (clip_a + clip_b * clip_b)
 ```
