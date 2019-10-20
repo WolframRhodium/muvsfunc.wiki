@@ -52,11 +52,11 @@ them = them.compute(planes=0)
 ```
 
 ## Common sub-expression elimination
-The common sub-expression of 
+The common sub-expression is eliminated. In the following example,
 ```python3
 flt = (clip_a + clip_b * clip_b) * (clip_a + clip_b * clip_b)
 ```
-is eliminated, i.e. `x y y * + x y y * + *` is translated to `x y dup * + dup *`.
+`x y y * + x y y * + *` is translated to `x y dup * + dup *`.
 
 ## Simple plane extraction syntax
 `clip.Y` can be used to extract the Y channel from a YUV clip. `clip.U`, `clip.V` can also be used to extract chrominance components. 
