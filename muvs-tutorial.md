@@ -42,6 +42,8 @@ options.enable_arithmetic_expr()
 darkstr = 1.0
 brightstr = 1.0
 them = Conditional(clp < remove, clp - (clp - remove) * darkstr, clp - (clp - remove) * brightstr)
+
+# options.disable_arithmetic_expr()
 ```
 
 Note that `them` is not computed eagerly. 
@@ -75,7 +77,6 @@ Calls to VapourSynth functions will be written to the file `transformed_code.vpy
 
 For example, 
 ```python3
-with options.record("hqdering_mod.vpy"):
 with options.record("hqdering_mod.vpy"):
     src = core.std.BlankClip(width=1920, height=1080, format=vs.YUV420P8)
     flt = core.resize.Bicubic(src, 1280, 720, format=vs.YUV420P16)
