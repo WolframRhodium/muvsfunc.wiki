@@ -1,5 +1,5 @@
 `muvs` is an experimental interface to VapourSynth. It features
-* [Infix expression for `std.Expr`](#Infix-expression)
+* [Uniform infix expression syntax for `std.Expr` and `std.Lut/Lut2`](#Uniform-infix-expression-syntax)
 * [Simple common sub-expression elimination](#Common-sub-expression-elimination)
 * [Simple plane extraction syntax](#Simple-plane-extraction-syntax)
 * [Code transformation](#Code-transformation)
@@ -26,7 +26,7 @@ import muvsfunc as muf
 pollute(haf, mvf, muf) # ** required to modify their symbol tables
 ```
 
-## Infix expression
+## Uniform infix expression syntax
 Instead of [writting postfix expression](https://github.com/HomeOfVapourSynthEvolution/havsfunc/blob/338e57f2d43106a80de21e9ef75c606bc9f54089/havsfunc.py#L423)
 ```python3
 # from havsfunc.DeHalo_alpha
@@ -51,6 +51,57 @@ Note that `them` is not computed eagerly.
 If that is desired, `.compute()` method can be used
 ```python3
 them = them.compute(planes=0)
+```
+
+---
+
+`std.Lut/std.Lut2` is used if available, which can also be specified by the parameter `use_lut`:
+```python3
+with options.record("test_output.vpy"):
+    with options.expr():
+        clip_a = core.std.BlankClip(format=vs.GRAY8)
+
+        flt_a = ((clip_a ** 3.5) + 0.75 * clip_a) / 2
+        flt_a = flt_a.compute(use_lut=True)
+
+        flt_a.set_output()
+```
+
+executes
+
+```python3
+# output: 640 x 480, Gray8, 240 frames, 24/1 fps
+clip0 = core.std.BlankClip(format=vs.PresetFormat.GRAY8)
+
+clip1 = core.std.Lut(clip=clip0, function=lambda x: min(max(int((((x ** 3.5) + (0.75 * x)) / 2.0) + 0.5), 0), 255), bits=8)
+
+clip1.set_output()
+```
+
+And
+```python3
+with options.record("test_output.vpy"):
+    with options.expr():
+        clip_a = core.std.BlankClip(format=vs.GRAY8)
+        clip_b = core.std.BlankClip(format=vs.GRAY8)
+
+        flt = (clip_b * clip_a / 255 + 0.75 * clip_a) / 2
+        flt = flt.compute(use_lut=True)
+
+        flt.set_output()
+```
+
+executes
+```python3
+# output: 640 x 480, Gray8, 240 frames, 24/1 fps
+clip0 = core.std.BlankClip(format=vs.PresetFormat.GRAY8)
+
+# output: 640 x 480, Gray8, 240 frames, 24/1 fps
+clip1 = core.std.BlankClip(format=vs.PresetFormat.GRAY8)
+
+clip2 = core.std.Lut2(clipa=clip1, clipb=clip0, function=lambda x, y: min(max(int(((((x * y) / 255.0) + (0.75 * y)) / 2.0) + 0.5), 0), 255), bits=8)
+
+clip2.set_output()
 ```
 
 ## Common sub-expression elimination
@@ -151,7 +202,7 @@ clip25 = core.resize.Bicubic(clip=clip24, format=vs.PresetFormat.YUV420P10)
 clip25.set_output()
 ```
 
-[Callable](https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable) objects can not be exported currently.
+[Callable](https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable) objects with no proper `__repr__` definitions can not be exported currently.
 
 ```python3
 # exporting haf.LSFmod()
