@@ -1,5 +1,5 @@
 `muvs` is an experimental interface to VapourSynth. It features
-* [Uniform infix expression syntax for `std.Expr` and `std.Lut/Lut2`](#Uniform-infix-expression-syntax)
+* [Unified infix expression syntax for `std.Expr` and `std.Lut/Lut2`](#Unified-infix-expression-syntax)
 * [Simple common sub-expression elimination](#Common-sub-expression-elimination)
 * [Simple plane extraction syntax](#Simple-plane-extraction-syntax)
 * [Code transformation](#Code-transformation)
@@ -26,7 +26,7 @@ import muvsfunc as muf
 pollute(haf, mvf, muf) # ** required to modify their symbol tables
 ```
 
-## Uniform infix expression syntax
+## Unified infix expression syntax
 Instead of [writting postfix expression](https://github.com/HomeOfVapourSynthEvolution/havsfunc/blob/338e57f2d43106a80de21e9ef75c606bc9f54089/havsfunc.py#L423)
 ```python3
 # from havsfunc.DeHalo_alpha
