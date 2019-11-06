@@ -1,6 +1,6 @@
 `muvs` is an experimental interface to VapourSynth. It features
 * [Unified infix expression syntax for `std.Expr` and `std.Lut/Lut2`](#Unified-infix-expression-syntax)
-* [Simple common sub-expression elimination](#Common-sub-expression-elimination)
+* [Simple common sub-expression elimination for `std.Expr`](#Common-sub-expression-elimination)
 * [Simple plane extraction syntax](#Simple-plane-extraction-syntax)
 * [Code transformation](#Code-transformation)
 
@@ -105,7 +105,7 @@ clip2.set_output()
 ```
 
 ## Common sub-expression elimination
-Common sub-expressions are eliminated. In the following example,
+Common sub-expressions in `std.Expr` are eliminated. In the following example,
 ```python3
 flt = (clip_a + clip_b * clip_b) * (clip_a + clip_b * clip_b)
 ```
