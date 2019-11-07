@@ -259,4 +259,4 @@ def animator(n, clip):
 animated_clip = core.std.FrameEval(base_clip, functools.partial(animator, clip=base_clip))
 ```
 
-Appropriate solutions are under consideration。
+Appropriate solutions are under consideration.
