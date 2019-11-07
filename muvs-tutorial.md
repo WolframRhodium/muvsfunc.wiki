@@ -3,6 +3,7 @@
 * [Simple common sub-expression elimination for `std.Expr`](#Common-sub-expression-elimination)
 * [Simple plane extraction syntax](#Simple-plane-extraction-syntax)
 * [Code transformation](#Code-transformation)
+* [Known issues](#Known-issues)
 
 Most of the existing VapourSynth-Python code is legacy code in this interface, 
 except the syntax for clip concatenation and multiplication is abandoned.
@@ -57,14 +58,13 @@ them = them.compute(planes=0)
 
 `std.Lut/std.Lut2` is used if available, which can also be specified by the parameter `use_lut`:
 ```python3
-with options.record("test_output.vpy"):
-    with options.expr():
-        clip_a = core.std.BlankClip(format=vs.GRAY8)
+with options.expr(), options.record("test_output.vpy"):
+    clip_a = core.std.BlankClip(format=vs.GRAY8)
 
-        flt_a = ((clip_a ** 3.5) + 0.75 * clip_a) / 2
-        flt_a = flt_a.compute(use_lut=True)
+    flt_a = ((clip_a ** 3.5) + 0.75 * clip_a) / 2
+    flt_a = flt_a.compute(use_lut=True)
 
-        flt_a.set_output()
+    flt_a.set_output()
 ```
 
 executes
@@ -202,10 +202,61 @@ clip25 = core.resize.Bicubic(clip=clip24, format=vs.PresetFormat.YUV420P10)
 clip25.set_output()
 ```
 
-[Callable](https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable) objects with no proper `__repr__` definitions can not be exported currently.
+## Known issues
+
+[Callable](https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable) objects with no proper definitions of `__repr__` method can not be exported currently.
 
 ```python3
 # exporting haf.LSFmod()
 
 clip22 = core.std.Lut(clip=clip21, function=<function LSFmod.<locals>.get_lut3 at 0x0000026C0DE022F0>)
 ```
+
+---
+
+Functions passed to `std.FrameEval()` or `std.ModifyFrame()` that returns a clip instead of `vs.VideoFrame` triggers run-time error, since the returned value is not a legal `vs.VideoNode`
+
+For example, 
+```python3
+# copied from official documentation (http://www.vapoursynth.com/doc/functions/frameeval.html)
+base_clip = core.std.BlankClip(format=vs.YUV420P8, length=1000, color=[255, 128, 128])
+
+def animator(n, clip):
+   if n > 255:
+      return clip
+   else:
+      return core.std.BlankClip(format=vs.YUV420P8, length=1000, color=[n, 128, 128])
+
+animated_clip = core.std.FrameEval(base_clip, functools.partial(animator, clip=base_clip))
+```
+
+raises 
+
+```
+Error on frame 0 request:
+argument val was passed an unsupported type (_VideoNode)
+```
+
+Currently, one solution is to modify the passed function:
+```python3
+base_clip = core.std.BlankClip(format=vs.YUV420P8, length=1000, color=[255, 128, 128])
+
+def fix_for_muvs(func):
+    def wrapped(*args, **kwargs):
+        res = func(*args, **kwargs)
+        if isinstance(res, muvs._VideoNode):
+            res = res._node
+        return res
+    return wrapped
+
+@fix_for_muvs
+def animator(n, clip):
+   if n > 255:
+      return clip
+   else:
+      return core.std.BlankClip(format=vs.YUV420P8, length=1000, color=[n, 128, 128])
+
+animated_clip = core.std.FrameEval(base_clip, functools.partial(animator, clip=base_clip))
+```
+
+Appropriate solutions are under consideration。
