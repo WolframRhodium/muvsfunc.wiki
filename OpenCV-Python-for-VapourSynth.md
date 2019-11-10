@@ -156,4 +156,4 @@ inpainting = core.std.MaskedMerge(gray, inpainting, mask)
 ```
 
 ## Limitation
-1. Currently the temporal filters do not work. Specifically, I do not figure out how to use them inside VapourSynth's [std.ModifyFrame](http://www.vapoursynth.com/doc/functions/modifyframe.html), which is the filter used to support NumPy-based filters.
+1. ~~Currently the temporal filters do not work. Specifically, I do not figure out how to use them inside VapourSynth's [std.ModifyFrame](http://www.vapoursynth.com/doc/functions/modifyframe.html), which is the filter used to support NumPy-based filters.~~ One solution is to input multiple time-shifted clips.
