@@ -212,12 +212,17 @@ clip25.set_output()
 ## Dynamic-method
 Dynamically-created custom method.
 ```python3
-# registration
-core.register_function(func_name="Median", func=core.std.Median) # 'func_name' must start with uppercase letter
-core.register_function("GaussianBlur", lambda clip, sigma=1.0: core.tcanny.TCanny(clip, sigma=sigma, mode=-1))
+# simple registration
+core.RG = core.rgvs.RemoveGrain # 'name' must start with uppercase letter
+core.GaussianBlur = lambda clip, sigma=1.0: core.tcanny.TCanny(clip, sigma=sigma, mode=-1)
+
+# register all functions under 'std' namespace
+core.register_functions(**{name: getattr(core.std, name) for name in core.std.get_functions().keys()})
 
 # usage
-blur = clip.Median().GaussianBlur(0.5)
+blur = clip.RG(4).GaussianBlur(0.5)
+sharp_diff = clip.MakeDiff(blur)
+sharp = clip.MergeDiff(sharp_diff)
 ```
 
 ## Known issues
