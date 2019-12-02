@@ -3,6 +3,7 @@
 * [Simple common sub-expression elimination for `std.Expr`](#Common-sub-expression-elimination)
 * [Simple plane extraction syntax](#Simple-plane-extraction-syntax)
 * [Code transformation](#Code-transformation)
+* [Dynamic method](#Dynamic-method)
 * [Known issues](#Known-issues)
 
 Most of the existing VapourSynth-Python code is legacy code in this interface, 
@@ -200,6 +201,18 @@ clip24 = core.std.MaskedMerge(clipa=clip1, clipb=clip14, mask=clip23, planes=[0]
 clip25 = core.resize.Bicubic(clip=clip24, format=vs.PresetFormat.YUV420P10)
 
 clip25.set_output()
+```
+
+
+## Dynamic-method
+Dynamically-created custom method.
+```python3
+# registration
+core.register_function(func_name="Median", func=core.std.Median) # 'func_name' must start with uppercase letter
+core.register_function("GaussianBlur", lambda clip, sigma=1.0: core.tcanny.TCanny(clip, sigma=sigma, mode=-1))
+
+# usage
+blur = clip.Median().GaussianBlur(0.5)
 ```
 
 ## Known issues
