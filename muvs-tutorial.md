@@ -71,6 +71,8 @@ with options.expr(), options.record("test_output.vpy"):
 executes
 
 ```python3
+# ...... (headers)
+
 # output: 640 x 480, Gray8, 240 frames, 24/1 fps
 clip0 = core.std.BlankClip(format=vs.PresetFormat.GRAY8)
 
@@ -81,15 +83,14 @@ clip1.set_output()
 
 And
 ```python3
-with options.record("test_output.vpy"):
-    with options.expr():
-        clip_a = core.std.BlankClip(format=vs.GRAY8)
-        clip_b = core.std.BlankClip(format=vs.GRAY8)
+with options.record("test_output.vpy"), options.expr():
+    clip_a = core.std.BlankClip(format=vs.GRAY8)
+    clip_b = core.std.BlankClip(format=vs.GRAY8)
 
-        flt = (clip_b * clip_a / 255 + 0.75 * clip_a) / 2
-        flt = flt.compute(use_lut=True)
+    flt = (clip_b * clip_a / 255 + 0.75 * clip_a) / 2
+    flt = flt.compute(use_lut=True)
 
-        flt.set_output()
+    flt.set_output()
 ```
 
 executes
@@ -140,6 +141,10 @@ writes
 ```python3
 import vapoursynth as vs
 from vapoursynth import core
+
+core.add_cache = True
+core.num_threads = 8
+core.max_cache_size = 4096
 
 # output: 1920 x 1080, YUV420P8, 240 frames, 24/1 fps
 clip0 = core.std.BlankClip(width=1920, height=1080, format=vs.PresetFormat.YUV420P8)
