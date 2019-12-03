@@ -216,8 +216,15 @@ Dynamically-created custom method.
 core.RG = core.rgvs.RemoveGrain # 'name' must start with uppercase letter
 core.GaussianBlur = lambda clip, sigma=1.0: core.tcanny.TCanny(clip, sigma=sigma, mode=-1)
 
+
 # register all functions under 'std' namespace
-core.register_functions(**{name: getattr(core.std, name) for name in core.std.get_functions().keys()})
+namespace = core.std
+
+func_dict = {func_name: getattr(namespace, func_name) for func_name in namespace.get_functions().keys()}
+
+assert all(name[0].isupper() for name in func_dict.keys()), "The first letter must be capitalized"
+core.register_functions(**func_dict)
+
 
 # usage
 blur = clip.RG(4).GaussianBlur(0.5)
