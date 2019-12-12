@@ -106,6 +106,38 @@ clip2 = core.std.Lut2(clipa=clip1, clipb=clip0, function=lambda x, y: min(max(in
 clip2.set_output()
 ```
 
+### Example: [Ridge Detection](https://docs.opencv.org/master/d4/d36/classcv_1_1ximgproc_1_1RidgeDetectionFilter.html)
+[Source from OpenCV](https://github.com/opencv/opencv_contrib/blob/40b238b01db2d7f06df63c20a2e36d18089de8d1/modules/ximgproc/src/ridgedetectionfilter.cpp) (default params)
+```Python3
+from muvs import core, pollute, options, Sqrt
+pollute(mvf)
+
+def ridge_detection(clip):
+    bits = clip.format.bits_per_sample
+    clip = mvf.Depth(clip, 32)
+
+    Sobel_x = lambda clip: clip.std.Convolution([-1, 0, 1, -2, 0, 2, -1, 0, 1])
+    Sobel_y = lambda clip: clip.std.Convolution([-1, -2, -1, 0, 0, 0, 1, 2, 1])
+
+    sbx = Sobel_x(clip)
+    sby = Sobel_y(clip)
+    sbxx = Sobel_x(sbx)
+    sbyy = Sobel_y(sby)
+    sbxy = Sobel_y(sbx)
+
+    with options.expr():
+        sb2xx = sbxx * sbxx
+        sb2yy = sbyy * sbyy
+        sb2xy = sbxy * sbxy
+        sbxxyy = sbxx * sbyy
+        rootex = sb2xx + (sb2xy + sb2xy + sb2xy + sb2xy) - (sbxxyy + sbxxyy) + sb2yy
+        root = Sqrt(rootex)
+        ridgexp = (sbxx + sbyy) + root
+        res = (0.5 * ridgexp).compute()
+
+    return mvf.Depth(res, bits)
+```
+
 ## Common sub-expression elimination
 Common sub-expressions in `std.Expr` are eliminated. In the following example,
 ```python3
