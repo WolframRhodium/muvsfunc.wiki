@@ -110,6 +110,7 @@ clip2.set_output()
 [Source from OpenCV](https://github.com/opencv/opencv_contrib/blob/40b238b01db2d7f06df63c20a2e36d18089de8d1/modules/ximgproc/src/ridgedetectionfilter.cpp) (default params)
 ```Python3
 from muvs import core, pollute, options, Sqrt
+import mvsfunc as mvf
 pollute(mvf)
 
 def ridge_detection(clip):
