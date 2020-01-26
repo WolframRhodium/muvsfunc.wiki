@@ -58,7 +58,7 @@ Laziness encourages the fusion of expression evaluations, as demonstrated in the
 from typing import Iterable
 import numbers
 
-def polyval(p: Iterable[numbers.Real], x: vs.VideoNode) -> vs.VideoNode:
+def polyval(p: Iterable[numbers.Real], x: muvs._VideoNode) -> muvs._VideoNode:
     p = iter(p)
 
     y = next(p)
