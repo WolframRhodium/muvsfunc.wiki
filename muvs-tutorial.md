@@ -48,11 +48,27 @@ them = Conditional(clp < remove, clp - (clp - remove) * darkstr, clp - (clp - re
 # options.disable_arithmetic_expr()
 ```
 
-Note that `them` is not computed eagerly. 
-
-If that is desired, `.compute()` method can be used
+Note that `them` is computed lazily. `.compute()` method can be used to get the lazily computed value
 ```python3
 them = them.compute(planes=0)
+```
+
+Laziness encourages the fusion of expression evaluations, as demonstrated in the following polynomial evaluation using Horner’s scheme
+```python3
+from typing import Iterable
+import numbers
+
+def polyval(p: Iterable[numbers.Real], x: vs.VideoNode) -> vs.VideoNode:
+    p = iter(p)
+
+    y = next(p)
+    for coeff in p:
+        y = y * x + coeff
+
+    return y.compute()
+
+res = polyval([1, 2, 3], src)
+# res = core.std.Expr(clips=[src], expr='1.0 x * 2.0 + x * 3.0 +')
 ```
 
 ---
