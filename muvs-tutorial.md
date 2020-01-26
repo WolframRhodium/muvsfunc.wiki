@@ -20,10 +20,13 @@ from muvs import core, options, pollute
 # functions for expression
 from muvs import Abs, Exp, Not, Log, Sqrt, Min, Max, Conditional
 
+# import mvsfunc as mvf
+# ...
+
 pollute()
 ```
 
-`pollute` is used for automatic pollution to modules using vapoursynth. `__main__` and `__vapoursynth__` will never be polluted.
+`pollute` is used for automatic pollution to modules using vapoursynth. It must be executed after all import statements. `__main__` and `__vapoursynth__` will never be polluted.
 
 _(Although automatic pollution is feasible, it is encouraged to pollute modules manually for clarity, e.g._
 ```python3
