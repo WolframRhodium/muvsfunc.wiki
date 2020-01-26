@@ -20,12 +20,18 @@ from muvs import core, options, pollute
 # functions for expression
 from muvs import Abs, Exp, Not, Log, Sqrt, Min, Max, Conditional
 
-# custom modules
+# ** automatic pollution, required to modify modules using vapoursynth
+# "__main__" and "__vapoursynth__" will not be polluted
+pollute()
+```
+
+_(Although automatic pollution is feasible, it is encouraged to pollute modules manually for clarity, e.g._
+```python3
 import havsfunc as haf
 import mvsfunc as mvf
 import muvsfunc as muf
 
-pollute(haf, mvf, muf) # ** required to modify their symbol tables
+pollute(haf, mvf, muf)
 ```
 
 ## Unified infix expression syntax
