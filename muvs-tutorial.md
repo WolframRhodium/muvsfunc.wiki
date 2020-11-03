@@ -5,6 +5,7 @@
 * [Code transformation](#Code-transformation)
 * [Dynamic method](#Dynamic-method)
 * [Known issues](#Known-issues)
+* [Other examples](#Other-examples)
 
 Most of the existing VapourSynth-Python code is legacy code in this interface, 
 except the syntax for clip concatenation and multiplication is abandoned.
@@ -296,4 +297,123 @@ sharp = clip.MergeDiff(sharp_diff)
 # exporting haf.LSFmod()
 
 clip22 = core.std.Lut(clip=clip21, function=<function LSFmod.<locals>.get_lut3 at 0x0000026C0DE022F0>)
+```
+
+---
+## Other examples
+### [Anisotropic Guided Filtering](https://ieeexplore.ieee.org/document/8844987)
+[Souce](https://codeocean.com/capsule/0267263/tree/v1)
+```python3
+import functools
+import math
+
+def AnisGF(clip, guidance=None, radius=4, gamma=0.01, alpha=None, 
+    epsilon=2**-8, gaussian=False, sigma=None, adaptive=True):
+    """ Anisotropic Guided Filtering
+
+    Args:
+        clip: Input clip. (GRAYS)
+
+        guidance: (clip) Guidance clip used to compute the coefficient of the linear translation on 'clip'.
+            It must has the same clip properties as 'clip'.
+            Default is None.
+ 
+        radius: (int) Box / Gaussian filter's radius.
+            Default is 4.
+
+        gamma: (float) Positive scalar value that controls the smoothness of the guided filter. 
+            A small value preserves more detail while a large value promotes smoothing.
+            Default is 0.01.
+
+        epsilon: (float) Positive scalar value that regularizes the anisotropic weights. 
+            A large value will promote more isotropy 
+            while a small value will emphasize the anisotropic behavior.
+            Default is 2^(-8).
+
+        use_gauss: (bool) Whether to use gaussian guided filter.
+            Default is False.
+
+        sigma: (float) Scaled noise variance of the image.
+            If it is None, it is estimated from the image.
+            Default is None.
+
+        adaptive: (bool) Boolean flag that controls the behavior of the guided filter. 
+            It enables the adaptation of the guided filter regularizer (gamma) 
+            to better preserve details in the image.
+            Default is True.
+ 
+    Ref:
+        [1] C. N. Ochotorena and Y. Yamashita, "Anisotropic Guided Filtering," 
+            in IEEE Transactions on Image Processing, vol. 29, pp. 1397-1412, 2020, 
+            doi: 10.1109/TIP.2019.2941326.
+    """
+
+    assert clip.format.id == vs.GRAYS
+
+    if guidance is not None:
+        assert clip.format == guidance.format
+
+    if alpha is None:
+        alpha = max(math.log10(gamma) + 3, 0)
+
+    if sigma is None:
+        def f(clip):
+            return clip.std.Convolution(
+                [1, -2, 1, -2, 4, -2, 1, -2, 1], 
+                divisor=6/math.sqrt(math.pi/2), saturate=False)
+
+        def gen(n, f, clip, core):
+            sigma_val = f.props.PlaneStatsAverage ** 2
+            return core.std.BlankClip(clip, color=sigma_val)
+
+        if guidance is None:
+            stats = f(clip)
+        else:
+            stats = f(guidance)
+
+        stats = stats.std.PlaneStats()
+        sigma = core.std.FrameEval(stats, functools.partial(gen, clip=stats, core=core), stats)
+
+    Filter1 = functools.partial(core.std.BoxBlur, hradius=radius, vradius=radius)
+
+    if gaussian:
+        Filter2 = functools.partial(core.tcanny.TCanny, sigma=radius/2+0.25, mode=-1)
+    else:
+        Filter2 = Filter1
+
+    if guidance is None:
+        X1 = Filter1(clip)
+        X2 = Filter1(clip * clip)
+        W = (X2 - (X1 * X1)).compute()
+    else:
+        G1 = Filter1(guidance)
+        G2 = Filter1(guidance * guidance)
+        X1 = Filter1(clip)
+        XG = Filter1(clip * guidance)
+        MG1 = G1
+        W = (G2 - (G1 * G1)).compute()
+
+    if adaptive:
+        gamma = 0.0002 * (2 * radius + 1) * gamma / (W + 1e-6)
+ 
+    if guidance is None:
+        A = W / (W + gamma)
+        B = (1 - A) * X1
+    else:
+        A = (XG - (X1 * MG1)) / (W + gamma)
+        B = X1 - (A * G1)
+
+    W = Max(W - sigma, 0)
+    W = (epsilon / ((W * ((2 * radius + 1) ** 2)) ** alpha + epsilon)).compute()
+
+    A = Filter2(W * A)
+    B = Filter2(W * B)
+    W = Filter2(W)
+
+    if guidance is None:
+        res = (A * clip + B) / W
+    else:
+        res = (A * guidance + B) / W
+
+    return res.compute()
 ```
