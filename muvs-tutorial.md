@@ -304,7 +304,7 @@ clip22 = core.std.Lut(clip=clip21, function=<function LSFmod.<locals>.get_lut3 a
 ### [Mandelbrot Set](https://en.wikipedia.org/wiki/Mandelbrot_set)
 ```python3
 import array
-import functools
+from functools import partial
 
 def meshgrid_core(n, f, low, high, horizontal):
     """Auxiliary function"""
