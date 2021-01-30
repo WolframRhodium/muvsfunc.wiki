@@ -301,6 +301,59 @@ clip22 = core.std.Lut(clip=clip21, function=<function LSFmod.<locals>.get_lut3 a
 
 ---
 ## Other examples
+### [Mandelbrot Set](https://en.wikipedia.org/wiki/Mandelbrot_set)
+```python3
+import array
+import functools
+
+def meshgrid_core(n, f, low, high, horizontal):
+    """Auxiliary function"""
+    assert high > low
+
+    f = f.copy()
+    mem_view = f.get_write_array(0)
+    height, width = mem_view.shape
+
+    if horizontal:
+        data = array.array('f', (((high - low) * j / (width - 1) + low) for j in range(width)))
+
+        for i in range(height):
+            mem_view[i, :] = data
+    else:
+        for i in range(height):
+            mem_view[i, :] = array.array('f', [(high - low) * i / (height - 1) + low]) * width
+
+    return f
+
+def mandelbrot(width=1920, height=1280, iterations=100, 
+    x_range=(-2, 1), y_range=(-1, 1), c_real=0, c_img=0):
+
+    blank = core.std.BlankClip(format=vs.GRAYS, width=width, height=height, length=1)
+
+    xs = core.std.ModifyFrame(
+        blank, blank, 
+        partial(meshgrid_core, horizontal=True, low=x_range[0], high=x_range[1]))
+
+    ys = core.std.ModifyFrame(
+        blank, blank, 
+        partial(meshgrid_core, horizontal=False, low=y_range[0], high=y_range[1]))
+    
+    count = 0
+    x, y = c_real, c_img    
+
+    with options.expr():
+        for _ in range(iterations):
+            x_temp = (x * x - y * y + xs)#.compute()
+            y_temp = ((x * y) + (x * y) + ys)#.compute()
+            mask = (x_temp * x_temp + y_temp * y_temp <= 4)#.compute()
+    
+            count = Conditional(mask, count + 1 / iterations, count).compute()
+            x = Conditional(mask, x_temp, 2).compute()
+            y = Conditional(mask, y_temp, 2).compute()
+    
+        return (1 - count).compute()
+```
+
 ### [Anisotropic Guided Filtering](https://ieeexplore.ieee.org/document/8844987)
 [Souce](https://codeocean.com/capsule/0267263/tree/v1)
 ```python3
