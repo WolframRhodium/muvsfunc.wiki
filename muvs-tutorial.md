@@ -308,7 +308,7 @@ from functools import partial
 
 def meshgrid_core(n, f, low, high, horizontal):
     """Auxiliary function"""
-    assert high > low
+    assert low < high, f"{low} < {high}"
 
     f = f.copy()
     mem_view = f.get_write_array(0)
@@ -321,7 +321,7 @@ def meshgrid_core(n, f, low, high, horizontal):
             mem_view[i, :] = data
     else:
         for i in range(height):
-            mem_view[i, :] = array.array('f', [(high - low) * i / (height - 1) + low]) * width
+            mem_view[i, :] = array.array('f', [(low - high) * i / (height - 1) + high]) * width
 
     return f
 
@@ -344,7 +344,7 @@ def mandelbrot(width=1920, height=1280, iterations=100,
     with options.expr():
         for _ in range(iterations):
             x_temp = (x * x - y * y + xs)#.compute()
-            y_temp = ((x * y) + (x * y) + ys)#.compute()
+            y_temp = (x * y + x * y + ys)#.compute()
             mask = (x_temp * x_temp + y_temp * y_temp <= 4)#.compute()
     
             count = Conditional(mask, count + 1 / iterations, count).compute()
