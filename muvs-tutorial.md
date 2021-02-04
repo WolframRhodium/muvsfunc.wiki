@@ -16,6 +16,7 @@ Use `std.Splice([clip1, clip2, clip3])` for `clip1 + clip2 + clip3` and `std.Loo
 The following header is suggested in `.vpy` file.
 ```python3
 import vapoursynth as vs
+import muvs
 from muvs import core, options, pollute
 
 # functions for expression
@@ -49,16 +50,24 @@ them = core.std.Expr([clp, remove], expr=[f'x y < x x y - {darkstr} * - x x y - 
 
 you can write
 ```python3
-options.enable_arithmetic_expr()
-
 darkstr = 1.0
 brightstr = 1.0
-them = Conditional(clp < remove, clp - (clp - remove) * darkstr, clp - (clp - remove) * brightstr)
 
-# options.disable_arithmetic_expr()
+options.enable_arithmetic_expr()
+them = muvs.Expr([Conditional(clp < remove, clp - (clp - remove) * darkstr, clp - (clp - remove) * brightstr)])
+options.disable_arithmetic_expr()
 ```
 
-Note that `them` is computed lazily. `.compute()` method can be used to get the lazily computed value
+or simply
+```python3
+darkstr = 1.0
+brightstr = 1.0
+
+with options.expr():
+    them = Conditional(clp < remove, clp - (clp - remove) * darkstr, clp - (clp - remove) * brightstr)
+```
+
+Note that in the latter case, `them` is computed lazily. `.compute()` method can be used to get the lazily computed value
 ```python3
 them = them.compute(planes=0)
 ```
@@ -72,10 +81,12 @@ def polyval(p: Iterable[numbers.Real], x: muvs._VideoNode) -> muvs._VideoNode:
     p = iter(p)
 
     y = next(p)
-    for coeff in p:
-        y = y * x + coeff
 
-    return y.compute()
+    with options.expr():
+        for coeff in p:
+            y = y * x + coeff
+
+        return y.compute()
 
 res = polyval([1, 2, 3], src)
 # res = core.std.Expr(clips=[src], expr='1.0 x * 2.0 + x * 3.0 +')
@@ -88,8 +99,9 @@ res = polyval([1, 2, 3], src)
 with options.expr(), options.record("test_output.vpy"):
     clip_a = core.std.BlankClip(format=vs.GRAY8)
 
-    flt_a = ((clip_a ** 3.5) + 0.75 * clip_a) / 2
-    flt_a = flt_a.compute(use_lut=True)
+    with options.expr():
+        flt_a = ((clip_a ** 3.5) + 0.75 * clip_a) / 2
+        flt_a = flt_a.compute(use_lut=True)
 
     flt_a.set_output()
 ```
@@ -113,8 +125,9 @@ with options.record("test_output.vpy"), options.expr():
     clip_a = core.std.BlankClip(format=vs.GRAY8)
     clip_b = core.std.BlankClip(format=vs.GRAY8)
 
-    flt = (clip_b * clip_a / 255 + 0.75 * clip_a) / 2
-    flt = flt.compute(use_lut=True)
+    with options.expr():
+        flt = (clip_b * clip_a / 255 + 0.75 * clip_a) / 2
+        flt = flt.compute(use_lut=True)
 
     flt.set_output()
 ```
@@ -434,39 +447,40 @@ def AnisGF(clip, guidance=None, radius=4, gamma=0.01, alpha=None,
     else:
         Filter2 = Filter1
 
-    if guidance is None:
-        X1 = Filter1(clip)
-        X2 = Filter1(clip * clip)
-        W = (X2 - (X1 * X1)).compute()
-    else:
-        G1 = Filter1(guidance)
-        G2 = Filter1(guidance * guidance)
-        X1 = Filter1(clip)
-        XG = Filter1(clip * guidance)
-        MG1 = G1
-        W = (G2 - (G1 * G1)).compute()
+    with options.expr():
+        if guidance is None:
+            X1 = Filter1(clip)
+            X2 = Filter1(clip * clip)
+            W = (X2 - (X1 * X1)).compute()
+        else:
+            G1 = Filter1(guidance)
+            G2 = Filter1(guidance * guidance)
+            X1 = Filter1(clip)
+            XG = Filter1(clip * guidance)
+            MG1 = G1
+            W = (G2 - (G1 * G1)).compute()
 
-    if adaptive:
-        gamma = 0.0002 * (2 * radius + 1) * gamma / (W + 1e-6)
+        if adaptive:
+            gamma = 0.0002 * (2 * radius + 1) * gamma / (W + 1e-6)
  
-    if guidance is None:
-        A = W / (W + gamma)
-        B = (1 - A) * X1
-    else:
-        A = (XG - (X1 * MG1)) / (W + gamma)
-        B = X1 - (A * G1)
+        if guidance is None:
+            A = W / (W + gamma)
+            B = (1 - A) * X1
+        else:
+            A = (XG - (X1 * MG1)) / (W + gamma)
+            B = X1 - (A * G1)
 
-    W = Max(W - sigma, 0)
-    W = (epsilon / ((W * ((2 * radius + 1) ** 2)) ** alpha + epsilon)).compute()
+        W = Max(W - sigma, 0)
+        W = (epsilon / ((W * ((2 * radius + 1) ** 2)) ** alpha + epsilon)).compute()
 
-    A = Filter2(W * A)
-    B = Filter2(W * B)
-    W = Filter2(W)
+        A = Filter2(W * A)
+        B = Filter2(W * B)
+        W = Filter2(W)
 
-    if guidance is None:
-        res = (A * clip + B) / W
-    else:
-        res = (A * guidance + B) / W
+        if guidance is None:
+            res = (A * clip + B) / W
+        else:
+            res = (A * guidance + B) / W
 
-    return res.compute()
+        return res.compute()
 ```
