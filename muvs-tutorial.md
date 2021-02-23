@@ -8,9 +8,32 @@
 * [Other examples](#Other-examples)
 
 Most of the existing VapourSynth-Python code is legacy code in this interface, 
-except the syntax for clip concatenation and multiplication is abandoned.
+except: 
+1. the syntax for clip concatenation and multiplication is abandoned.
 
-Use `std.Splice([clip1, clip2, clip3])` for `clip1 + clip2 + clip3` and `std.Loop(clip, times=N)` for `clip * N` instead.
+    Use `std.Splice([clip1, clip2, clip3])` for `clip1 + clip2 + clip3` and `std.Loop(clip, times=N)` for `clip * N` instead.
+
+2. Ambiguous argument passing is abandoned.
+
+    In particular, [existing Vapoursynth implementation](https://github.com/vapoursynth/vapoursynth/blob/2f0a78495608424019b7a85510699ef68d8484c2/src/cython/vapoursynth.pyx#L1994-L2071) allows function call like
+
+    ```python3
+    res = core.std.Interleave([src1, src2], 0, extend=1)
+    ```
+
+    The function specification in official document says
+
+    ```
+    std.Interleave(clip[] clips[, bint extend=0, bint mismatch=0, bint modify_duration=True])
+    ```
+
+    but the code evaluates to
+
+    ```python3
+    res = core.std.Interleave(clips=[src1, src2], mismatch=0, extend=1)
+    ```
+
+    This goes against general Python practice. In this interface, a `TypeError` exception is raised, as specified in [Python Language Reference](https://docs.python.org/3.8/reference/expressions.html#calls).
 
 ## Usage
 The following header is suggested in `.vpy` file.
