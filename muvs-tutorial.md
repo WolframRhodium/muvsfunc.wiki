@@ -118,7 +118,7 @@ res = polyval([1, 2, 3], src)
 
 `std.Lut/std.Lut2` is used if available, which can also be specified by the parameter `use_lut`:
 ```python3
-with muvs.expr(), muvs.Recorder().record("test_output.vpy", include_header=True):
+with muvs.expr(), muvs.record("test_output.vpy", include_header=True):
     clip_a = core.std.BlankClip(format=vs.GRAY8)
 
     flt_a = ((clip_a ** 3.5) + 0.75 * clip_a) / 2
@@ -142,7 +142,7 @@ clip1.set_output()
 
 And
 ```python3
-with muvs.Recorder().record("test_output.vpy"):
+with muvs.record("test_output.vpy"):
     clip_a = core.std.BlankClip(format=vs.GRAY8)
     clip_b = core.std.BlankClip(format=vs.GRAY8)
 
@@ -220,11 +220,22 @@ recorder.start_recording()
 
 recorder.end_recording("transformed_code.vpy")
 ```
+
+Or
+
+```python
+with muvs.record("transformed_code.vpy") as recorder:
+    # vs code to be recorded
+    # ...
+    recorder.write("# label") # leave a label in the generated code
+    # ...
+```
+
 Calls to VapourSynth functions will be written to the file `transformed_code.vpy`.
 
 For example, 
 ```python3
-with muvs.Recorder().record("hqdering_mod.vpy"):
+with muvs.record("hqdering_mod.vpy"):
     src = core.std.BlankClip(width=1920, height=1080, format=vs.YUV420P8)
     flt = core.resize.Bicubic(src, 1280, 720, format=vs.YUV420P16)
     res = haf.HQDeringmod(flt).resize.Bicubic(format=vs.YUV420P10)
