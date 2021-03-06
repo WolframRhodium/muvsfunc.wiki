@@ -43,7 +43,7 @@ import muvs
 from muvs import core
 
 # functions for expression
-from muvs import Abs, Exp, Not, Log, Sqrt, Min, Max, Conditional
+from muvs import Abs, Exp, Not, And, Or, Xor, Log, Sqrt, Min, Max, Conditional
 
 # import mvsfunc as mvf
 # ...
@@ -57,9 +57,8 @@ _(Although automatic pollution is feasible, it is encouraged to pollute modules 
 ```python3
 import havsfunc as haf
 import mvsfunc as mvf
-import muvsfunc as muf
 
-muvs.pollute(haf, mvf, muf)
+muvs.pollute(haf, mvf)
 ```
 
 ## Unified infix expression syntax
@@ -76,9 +75,9 @@ you can write
 darkstr = 1.0
 brightstr = 1.0
 
-muvs.options.enable_arithmetic_expr()
+muvs.arithmetic_expr = True
 them = muvs.Expr([Conditional(clp < remove, clp - (clp - remove) * darkstr, clp - (clp - remove) * brightstr)])
-muvs.options.disable_arithmetic_expr()
+muvs.arithmetic_expr = False
 ```
 
 or simply
@@ -86,7 +85,7 @@ or simply
 darkstr = 1.0
 brightstr = 1.0
 
-with muvs.options.expr():
+with muvs.expr():
     them = Conditional(clp < remove, clp - (clp - remove) * darkstr, clp - (clp - remove) * brightstr)
 ```
 
@@ -105,7 +104,7 @@ def polyval(p: Iterable[numbers.Real], x: muvs._VideoNode) -> muvs._VideoNode:
 
     y = next(p)
 
-    with muvs.options.expr():
+    with muvs.expr():
         for coeff in p:
             y = y * x + coeff
 
@@ -119,7 +118,7 @@ res = polyval([1, 2, 3], src)
 
 `std.Lut/std.Lut2` is used if available, which can also be specified by the parameter `use_lut`:
 ```python3
-with muvs.options.expr(), muvs.options.record("test_output.vpy"):
+with muvs.expr(), muvs.Recorder().record("test_output.vpy", include_header=True):
     clip_a = core.std.BlankClip(format=vs.GRAY8)
 
     flt_a = ((clip_a ** 3.5) + 0.75 * clip_a) / 2
@@ -143,11 +142,11 @@ clip1.set_output()
 
 And
 ```python3
-with muvs.options.record("test_output.vpy"):
+with muvs.Recorder().record("test_output.vpy"):
     clip_a = core.std.BlankClip(format=vs.GRAY8)
     clip_b = core.std.BlankClip(format=vs.GRAY8)
 
-    with muvs.options.expr():
+    with muvs.expr():
         flt = (clip_b * clip_a / 255 + 0.75 * clip_a) / 2
         flt = flt.compute(use_lut=True)
 
@@ -186,7 +185,7 @@ def ridge_detection(clip):
     sbyy = Sobel_y(sby)
     sbxy = Sobel_y(sbx)
 
-    with muvs.options.expr():
+    with muvs.expr():
         sb2xx = sbxx * sbxx
         sb2yy = sbyy * sbyy
         sb2xy = sbxy * sbxy
@@ -213,17 +212,19 @@ It is not legal to use `clip.Y` in an RGB clip.
 
 ## Code transformation
 ```python
-muvs.options.start_recording("transformed_code.vpy")
+recorder = muvs.Recorder() # multiple recorders may co-exist
+recorder.start_recording()
 
 # code to be recorded
+# ...
 
-muvs.options.end_recording()
+recorder.end_recording("transformed_code.vpy")
 ```
 Calls to VapourSynth functions will be written to the file `transformed_code.vpy`.
 
 For example, 
 ```python3
-with muvs.options.record("hqdering_mod.vpy"):
+with muvs.Recorder().record("hqdering_mod.vpy"):
     src = core.std.BlankClip(width=1920, height=1080, format=vs.YUV420P8)
     flt = core.resize.Bicubic(src, 1280, 720, format=vs.YUV420P16)
     res = haf.HQDeringmod(flt).resize.Bicubic(format=vs.YUV420P10)
@@ -375,7 +376,7 @@ def mandelbrot(width=1920, height=1280, iterations=100,
     count = 0
     x, y = c_real, c_img    
 
-    with muvs.options.expr():
+    with muvs.expr():
         for _ in range(iterations):
             x_temp = (x * x - y * y + xs)#.compute()
             y_temp = (x * y + x * y + ys)#.compute()
@@ -468,7 +469,7 @@ def AnisGF(clip, guidance=None, radius=4, gamma=0.01, alpha=None,
     else:
         Filter2 = Filter1
 
-    with muvs.options.expr():
+    with muvs.expr():
         if guidance is None:
             X1 = Filter1(clip)
             X2 = Filter1(clip * clip)
