@@ -235,7 +235,7 @@ Calls to VapourSynth functions will be written to the file `transformed_code.vpy
 
 For example, 
 ```python3
-with muvs.record("hqdering_mod.vpy"):
+with muvs.record("hqdering_mod.vpy", include_header=True):
     src = core.std.BlankClip(width=1920, height=1080, format=vs.YUV420P8)
     flt = core.resize.Bicubic(src, 1280, 720, format=vs.YUV420P16)
     res = haf.HQDeringmod(flt).resize.Bicubic(format=vs.YUV420P10)
