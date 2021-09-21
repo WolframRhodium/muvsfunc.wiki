@@ -325,7 +325,11 @@ core.GaussianBlur = lambda clip, sigma=1.0: core.tcanny.TCanny(clip, sigma=sigma
 # register all functions under 'std' namespace
 namespace = core.std
 
-func_dict = {func_name: getattr(namespace, func_name) for func_name in namespace.get_functions().keys()}
+# VS-API4
+func_dict = {func.name: func for func in namespace.functions()}
+
+# VS-API3:
+# func_dict = {func_name: getattr(namespace, func_name) for func_name in namespace.get_functions().keys()}
 core.register_functions(**func_dict)
 
 
