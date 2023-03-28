@@ -146,9 +146,7 @@ output = mufnp.numpy_process([rgb, rgb], gf_core, input_per_plane=False, output_
 OpenCV-Python 版：
 ```python
 def inpaint_core(img, mask, radius=1, flags=cv2.INPAINT_NS):
-    dst = np.empty_like(img)
-    cv2.inpaint(img, mask, inpaintRadius=radius, flags=flags)
-    return dst
+    return cv2.inpaint(img, mask, inpaintRadius=radius, flags=flags)
 
 inpainting = mufnp.numpy_process([gray, mask], inpaint_core, radius=1, flags=cv2.INPAINT_NS)
 inpainting = core.std.MaskedMerge(gray, inpainting, mask)
